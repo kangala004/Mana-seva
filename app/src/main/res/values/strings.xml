@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Mana Seva</string>
+    <string name="app_tagline">Mee Area, Mee Seva</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="nav_services">Services</string>
+    <string name="nav_bookings">Anni Bookings</string>
+    <string name="whatsapp_alert_title">WhatsApp Alert Ready</string>
+    <string name="send_whatsapp_alert">Send WhatsApp Alert</string>
+    <string name="copy_message">Copy Message</string>
+    <string name="all_areas">All Areas</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "Mana Seva",
+  "description": "Mana Seva - Mee Area, Mee Seva. Local services booking app for Drivers, Labourers, and Ayyagaru / Purohit in Kothagudem, Bhadrachalam, and Paloncha with WhatsApp alerts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

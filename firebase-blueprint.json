@@ -1,0 +1,121 @@
+{
+  "entities": {
+    "Booking": {
+      "title": "Booking",
+      "description": "A user service booking in RevSeva for Drivers, Labourers, or Ayyagaru / Purohit across Kothagudem, Bhadrachalam, and Paloncha.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the user who created the booking."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["DRIVERS", "LABOURERS", "AYYAGARU"],
+          "description": "Primary service category."
+        },
+        "subService": {
+          "type": "string",
+          "description": "Specific service type (e.g., Car Driver, Construction Labour, Gruha Pravesam)."
+        },
+        "area": {
+          "type": "string",
+          "enum": ["Kothagudem", "Bhadrachalam", "Paloncha"],
+          "description": "Service area town."
+        },
+        "providerName": {
+          "type": "string",
+          "description": "Assigned Driver, Labour Team, or Ayyagaru / Purohit name."
+        },
+        "providerPhone": {
+          "type": "string",
+          "description": "WhatsApp phone number digits for sending alerts."
+        },
+        "fromPlace": {
+          "type": "string",
+          "description": "Pickup location (for Drivers) or empty string."
+        },
+        "toPlace": {
+          "type": "string",
+          "description": "Destination location (for Drivers) or empty string."
+        },
+        "bookingDate": {
+          "type": "string",
+          "description": "Formatted service date."
+        },
+        "days": {
+          "type": "integer",
+          "description": "Number of days / Enni Rojulu."
+        },
+        "peopleCount": {
+          "type": "integer",
+          "description": "Number of labourers / Entha Mandi (1 for Drivers and Ayyagaru)."
+        },
+        "unitPrice": {
+          "type": "integer",
+          "description": "Daily price, per-person per-day rate, or Ayyagaru fee in INR."
+        },
+        "totalPrice": {
+          "type": "integer",
+          "description": "Calculated total price in INR."
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Customer name for the booking."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Address, landmark, or ritual notes."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["CONFIRMED", "CANCELLED"],
+          "description": "Booking status."
+        },
+        "whatsappAlertSent": {
+          "type": "boolean",
+          "description": "Whether WhatsApp alert dispatch was triggered."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "category",
+        "subService",
+        "area",
+        "providerName",
+        "providerPhone",
+        "fromPlace",
+        "toPlace",
+        "bookingDate",
+        "days",
+        "peopleCount",
+        "unitPrice",
+        "totalPrice",
+        "customerName",
+        "notes",
+        "status",
+        "whatsappAlertSent",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/bookings/{bookingId}": {
+      "schema": {
+        "$ref": "#/entities/Booking"
+      },
+      "description": "User-owned service bookings scoped by authenticated userId."
+    }
+  }
+}

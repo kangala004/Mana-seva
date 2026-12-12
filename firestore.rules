@@ -1,0 +1,91 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidBooking(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.category in ['DRIVERS', 'LABOURERS', 'AYYAGARU'] &&
+             data.subService is string && data.subService.size() >= 2 && data.subService.size() <= 60 &&
+             data.area in ['Kothagudem', 'Bhadrachalam', 'Paloncha'] &&
+             data.providerName is string && data.providerName.size() >= 2 && data.providerName.size() <= 80 &&
+             data.providerPhone is string && data.providerPhone.size() >= 10 && data.providerPhone.size() <= 15 &&
+             data.fromPlace is string && data.fromPlace.size() <= 100 &&
+             data.toPlace is string && data.toPlace.size() <= 100 &&
+             data.bookingDate is string && data.bookingDate.size() >= 4 && data.bookingDate.size() <= 30 &&
+             data.days is int && data.days >= 1 && data.days <= 60 &&
+             data.peopleCount is int && data.peopleCount >= 1 && data.peopleCount <= 100 &&
+             data.unitPrice is int && data.unitPrice >= 0 && data.unitPrice <= 500000 &&
+             data.totalPrice is int && data.totalPrice >= 0 && data.totalPrice <= 10000000 &&
+             data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 80 &&
+             data.notes is string && data.notes.size() <= 300 &&
+             data.status in ['CONFIRMED', 'CANCELLED'] &&
+             data.whatsappAlertSent is bool;
+    }
+
+    match /users/{userId}/bookings/{bookingId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(bookingId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(bookingId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'category', 'subService', 'area', 'providerName',
+                         'providerPhone', 'fromPlace', 'toPlace', 'bookingDate', 'days',
+                         'peopleCount', 'unitPrice', 'totalPrice', 'customerName',
+                         'notes', 'status', 'whatsappAlertSent', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'category', 'subService', 'area', 'providerName',
+                         'providerPhone', 'fromPlace', 'toPlace', 'bookingDate', 'days',
+                         'peopleCount', 'unitPrice', 'totalPrice', 'customerName',
+                         'notes', 'status', 'whatsappAlertSent', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().status == 'CONFIRMED' &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidBooking(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(bookingId) &&
+                       isValidBooking(incoming(), userId) &&
+                       existing().status != 'CANCELLED' &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       (
+                         (incoming().diff(existing()).affectedKeys().hasOnly(['whatsappAlertSent', 'updatedAt']) &&
+                          incoming().whatsappAlertSent == true) ||
+                         (incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+                          incoming().status == 'CANCELLED')
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(bookingId);
+    }
+  }
+}
